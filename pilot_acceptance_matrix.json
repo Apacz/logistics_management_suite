@@ -1,0 +1,124 @@
+{
+  "pack": "logistics_management_suite_pilot_acceptance_v1",
+  "date": "2026-05-27",
+  "public_promises": [
+    {
+      "id": "P1",
+      "promise": "Integrated WMS/MES/SCM/Store operating flow"
+    },
+    {
+      "id": "P2",
+      "promise": "Real-time tracking and exception handling"
+    },
+    {
+      "id": "P3",
+      "promise": "Deterministic replay and idempotent ingest behavior"
+    },
+    {
+      "id": "P4",
+      "promise": "Guided rollout with measurable reliability and incident readiness"
+    },
+    {
+      "id": "P5",
+      "promise": "Catalog/package-manager install, uninstall, and rollback readiness"
+    },
+    {
+      "id": "P6",
+      "promise": "Operational pilot execution readiness with runbook, handoff, and lane-first rollout"
+    }
+  ],
+  "gate_policy": {
+    "p1_p2_required_pass_rate": 1.0,
+    "p3_p4_required_pass_rate": 0.95,
+    "p5_required_pass_rate": 1.0,
+    "p6_all_scenarios_required": true,
+    "required_consecutive_cycles": 2,
+    "auto_no_go_on_any_p1_p2_failure": true
+  },
+  "scenarios": [
+    {
+      "id": "E2E-001",
+      "promise_ids": ["P1"],
+      "name": "Store order -> WMS reservation -> MES readiness -> SCM booking",
+      "required": true,
+      "evidence": ["order_id", "reservation_id", "work_order_id", "booking_id"]
+    },
+    {
+      "id": "E2E-002",
+      "promise_ids": ["P2"],
+      "name": "Tracking ingest parity across shipment/booking/slot/tracking payloads",
+      "required": true,
+      "evidence": ["event_family_report", "envelope_field_validation", "domain_key_validation"]
+    },
+    {
+      "id": "E2E-003",
+      "promise_ids": ["P2"],
+      "name": "Exception routing for eta_drift and customs_hold",
+      "required": true,
+      "evidence": ["queue_assignment_log", "owner_assignment", "sla_clock_start"]
+    },
+    {
+      "id": "E2E-004",
+      "promise_ids": ["P1", "P2"],
+      "name": "Delivery proof -> Store reconciliation close",
+      "required": true,
+      "evidence": ["delivery_proof_id", "reconciliation_record_id", "close_status"]
+    },
+    {
+      "id": "E2E-005",
+      "promise_ids": ["P3"],
+      "name": "Duplicate event replay does not create duplicate side effects",
+      "required": true,
+      "evidence": ["replay_request_id", "affected_records_delta", "duplicate_side_effect_count"]
+    },
+    {
+      "id": "E2E-006",
+      "promise_ids": ["P3", "P4"],
+      "name": "Out-of-order and stale event quarantine behavior",
+      "required": true,
+      "evidence": ["quarantine_log", "reason_codes", "manual_resolution_ticket"]
+    },
+    {
+      "id": "E2E-007",
+      "promise_ids": ["P4"],
+      "name": "Incident drill for ingest latency breach with escalation and communication",
+      "required": true,
+      "evidence": ["incident_id", "escalation_timeline", "partner_comms_log"]
+    },
+    {
+      "id": "PKG-001",
+      "promise_ids": ["P5"],
+      "name": "Catalog purchase-intent resolves install payload and entitlement prerequisites",
+      "required": true,
+      "evidence": ["purchase_intent_response", "install_request_payload", "entitlement_check_report"]
+    },
+    {
+      "id": "PKG-002",
+      "promise_ids": ["P5"],
+      "name": "Package install/uninstall/rollback rehearsal passes end-to-end",
+      "required": true,
+      "evidence": ["install_log", "uninstall_log", "rollback_reinstall_log", "post_reinstall_smoke_report"]
+    },
+    {
+      "id": "OPS-001",
+      "promise_ids": ["P6"],
+      "name": "Operator runbook validated for exception handling and fallback modes",
+      "required": true,
+      "evidence": ["runbook_version", "fallback_mode_drill_report", "exception_handoff_log"]
+    },
+    {
+      "id": "OPS-002",
+      "promise_ids": ["P6"],
+      "name": "Go-live checklist sign-off complete for rollout, rollback, and support handoff",
+      "required": true,
+      "evidence": ["checklist_snapshot", "ops_lead_approval", "support_lead_approval", "product_owner_approval"]
+    },
+    {
+      "id": "OPS-003",
+      "promise_ids": ["P6"],
+      "name": "Pilot starts with exactly one port lane and one warehouse lane",
+      "required": true,
+      "evidence": ["lane_scope_record", "port_lane_id", "warehouse_lane_id"]
+    }
+  ]
+}

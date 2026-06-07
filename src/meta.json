@@ -1,0 +1,92 @@
+{
+  "channel": "apps",
+  "id": "logistics_management_suite",
+  "key": "logistics_management_suite",
+  "name": "Logistics Management Suite",
+  "type": "app",
+  "description": "Unified logistics package for warehouse, production logistics, and supply chain coordination.",
+  "mainImage": "/screenshots/package_tracking.png",
+  "screenshots": [
+    "/screenshots/wms_ocuppy.png",
+    "/screenshots/Mes.png",
+    "/screenshots/group_capital_scm.png",
+    "/screenshots/package_tracking.png"
+  ],
+  "tags": [
+    "logistics",
+    "wms",
+    "mes",
+    "scm",
+    "operations"
+  ],
+  "version": "0.1.0",
+  "entry": "app.json",
+  "modules_required": [
+    "WMS",
+    "MES",
+    "SCM"
+  ],
+  "prerequisites": {
+    "modules": [
+      "WMS",
+      "MES",
+      "SCM"
+    ],
+    "applications": [],
+    "dependencies": []
+  },
+  "entitlement_checks": {
+    "required_features": [
+      "wms.core",
+      "mes.core",
+      "scm.core",
+      "store.order_tracking"
+    ],
+    "required_roles_any_of": [
+      "ROLE_LOGISTICS_MANAGER",
+      "ROLE_OPERATIONS_ADMIN"
+    ],
+    "required_roles_all_of": [
+      "ROLE_PACKAGE_INSTALLER"
+    ]
+  },
+  "personas": [
+    "logistics_manager",
+    "logistics_coordinator",
+    "speditor"
+  ],
+  "default_locale": "en-US",
+  "supported_locales": [
+    "en-US",
+    "pl-PL"
+  ],
+  "default_region": "global",
+  "supported_regions": [
+    "global",
+    "EU",
+    "US"
+  ],
+  "rollout_preflight": {
+    "guided_install": true,
+    "required_integrations": [
+      "stock.movement.ledger",
+      "wms.stock.movement.v1",
+      "scm.tracking_status.created",
+      "logistics.traceability.timeline",
+      "store.delivery.confirmed"
+    ],
+    "required_documents": [
+      "apps/logistics_management_suite/package_install_uninstall_rollback_rehearsal.md",
+      "apps/logistics_management_suite/pilot_acceptance_matrix.json",
+      "apps/logistics_management_suite/operator_runbook.md"
+    ],
+    "rollback_rehearsal": "required_before_tenant_install",
+    "tenant_configuration_required": [
+      "facilities",
+      "warehouse_sections",
+      "trade_lanes",
+      "operator_roles",
+      "package_entitlements"
+    ]
+  }
+}

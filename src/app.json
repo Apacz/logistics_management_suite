@@ -1,0 +1,12 @@
+{
+  "id": "logistics_management_suite",
+  "name": "Logistics Management Suite",
+  "version": "0.1.0",
+  "type": "bundle",
+  "entry": "module_bundle.json",
+  "menu": [
+    {"title": "Warehouse (WMS)", "icon": "🏬", "route": "wms.dashboard"},
+    {"title": "Manufacturing (MES)", "icon": "🏭", "route": "mes.dashboard"},
+    {"title": "Supply Chain (SCM)", "icon": "🚚", "route": "scm.dashboard"}
+  ]
+}

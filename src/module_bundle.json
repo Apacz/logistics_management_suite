@@ -1,0 +1,219 @@
+{
+  "bundle": "logistics_management_suite",
+  "modules": [
+    {
+      "code": "WMS",
+      "name": "Warehouse Management",
+      "scope": [
+        "inventory",
+        "inbound",
+        "outbound",
+        "dock"
+      ],
+      "primary_kpis": [
+        "dock_turnaround",
+        "occupancy",
+        "pick_accuracy"
+      ]
+    },
+    {
+      "code": "MES",
+      "name": "Manufacturing Execution",
+      "scope": [
+        "line_feeding",
+        "material_flow",
+        "work_order_sync"
+      ],
+      "primary_kpis": [
+        "line_stoppage",
+        "material_readiness",
+        "throughput"
+      ]
+    },
+    {
+      "code": "SCM",
+      "name": "Supply Chain Management",
+      "scope": [
+        "planning",
+        "carrier_selection",
+        "tracking",
+        "risk_alerts"
+      ],
+      "primary_kpis": [
+        "otif",
+        "eta_accuracy",
+        "detention_exposure"
+      ],
+      "operating_model": {
+        "shipment_lifecycle": [
+          "draft",
+          "booked",
+          "in_transit",
+          "arrived_at_hub",
+          "out_for_delivery",
+          "delivered",
+          "closed"
+        ],
+        "terminal_states": [
+          "cancelled",
+          "returned",
+          "lost"
+        ],
+        "exception_states": [
+          "eta_drift",
+          "customs_hold",
+          "capacity_miss",
+          "documentation_block",
+          "handover_delay"
+        ],
+        "exception_transition_required_fields": [
+          "opened_at",
+          "owner",
+          "severity",
+          "next_review_at",
+          "resolution_code"
+        ],
+        "exception_queues": {
+          "planner": [
+            "network_imbalance",
+            "capacity_miss",
+            "booking_replan",
+            "chronic_eta_drift"
+          ],
+          "coordinator": [
+            "customs_hold",
+            "documentation_block",
+            "handover_readiness",
+            "carrier_follow_up"
+          ],
+          "operations_lead": [
+            "severe_disruption",
+            "repeated_sla_breach",
+            "cross_team_blocker",
+            "executive_escalation"
+          ]
+        },
+        "raci": {
+          "planner": "Responsible",
+          "coordinator": "Responsible",
+          "operations_lead": "Accountable",
+          "support_teams": "Consulted",
+          "customer_facing_roles": "Informed"
+        },
+        "sla_targets": {
+          "eta_drift": {
+            "ack_minutes": 15,
+            "mitigation_plan_minutes": 60
+          },
+          "hold_resolution": {
+            "first_action_minutes": 30,
+            "path_to_clear_hours": 4
+          },
+          "booking_replan": {
+            "proposal_minutes": 45,
+            "confirmed_plan_hours": 2
+          },
+          "escalation": {
+            "trigger_threshold_percent": 80,
+            "repeated_breach_window_days": 7
+          }
+        }
+      },
+      "integration_contracts": {
+        "schema": {
+          "name": "scm.contract",
+          "version": "v1"
+        },
+        "event_families": [
+          "shipment",
+          "booking",
+          "slot",
+          "tracking"
+        ],
+        "required_envelope_fields": [
+          "event_id",
+          "event_type",
+          "event_version",
+          "occurred_at",
+          "producer",
+          "correlation_id"
+        ],
+        "required_domain_keys": [
+          "shipment_id",
+          "lane_id",
+          "facility_id",
+          "carrier_id"
+        ],
+        "optional_domain_keys": [
+          "booking_id"
+        ],
+        "required_milestones": [
+          "planned_at",
+          "actual_at",
+          "eta",
+          "status_reason"
+        ],
+        "adapter_mapping_specs": {
+          "ownership_by_system": {
+            "ERP": [
+              "financial_master_data"
+            ],
+            "TMS": [
+              "movement_planning"
+            ],
+            "WMS": [
+              "execution_milestones"
+            ]
+          },
+          "required_mapping_fields": [
+            "source_field",
+            "scm_field",
+            "transform_rule",
+            "units_or_timezone_normalization",
+            "null_handling"
+          ],
+          "required_translation_maps": [
+            "carrier_codes",
+            "location_codes",
+            "unit_of_measure",
+            "status_enums"
+          ],
+          "conflict_resolution": {
+            "strategy": "precedence_matrix",
+            "precedence_order": [
+              "WMS_execution_events",
+              "TMS_movement_updates",
+              "ERP_master_or_financial_corrections"
+            ],
+            "tie_breaker": "latest_event_by_occurred_at_then_event_id"
+          }
+        },
+        "idempotency_and_replay": {
+          "idempotency_key_rule": "event_id_or_hashed_business_key_plus_event_version",
+          "duplicate_behavior": "dedupe_and_ack_without_side_effect",
+          "out_of_order_behavior": "apply_if_newer_else_quarantine",
+          "stale_event_behavior": "quarantine_with_reason_stale_event",
+          "replay_controls": [
+            "replay_from",
+            "replay_to",
+            "dry_run",
+            "lane_scope",
+            "system_scope"
+          ],
+          "safe_replay_semantics": {
+            "entity_write_mode": "explicit_upsert_or_append_only_per_entity",
+            "double_side_effect_prevention": "required"
+          },
+          "audit_telemetry_required_fields": [
+            "triggered_by",
+            "event_range",
+            "affected_records",
+            "success_count",
+            "failure_count",
+            "rollback_path"
+          ]
+        }
+      }
+    }
+  ]
+}
